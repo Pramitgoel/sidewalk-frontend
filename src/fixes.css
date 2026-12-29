@@ -84,3 +84,11 @@
   color: #fff;
   background: var(--ink);
 }
+.account-tabs{display:flex;gap:6px;width:max-content;margin-top:28px;padding:5px;border:1px solid var(--line);border-radius:26px;background:#fff}
+.account-tab{min-height:38px;padding:0 20px;border:0;border-radius:20px;color:var(--muted);background:transparent;font-weight:700}
+.account-tab.active{color:#fff;background:var(--ink)}
+.account-panel{margin-top:22px}
+.account-panel .account-card{margin-top:0}
+.account-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.profile-preview-card .button{margin-top:16px}
+@media(max-width:650px){.account-grid{grid-template-columns:1fr}}
