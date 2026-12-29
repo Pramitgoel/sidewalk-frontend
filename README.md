@@ -18,7 +18,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Set `VITE_API_URL` to the backend URL. Keep the Supabase publishable key in the frontend and keep the service-role key only in the backend environment.
+Set `VITE_API_URL` to `https://sidewalk-backend.onrender.com`. Keep the Supabase publishable key in Render's environment settings and keep the service-role key only in the backend environment.
 
 ## Deployment
 
