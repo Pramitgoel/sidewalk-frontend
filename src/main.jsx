@@ -45,6 +45,7 @@ function AccountPage() {
   const [accountTab, setAccountTab] = useState('profile')
   const [message, setMessage] = useState('')
   const { profiles } = useProfiles()
+  const ownProfile = user ? profiles.find(profile => profile.authUserId === user.id) : null
   const [saved] = useState(() => JSON.parse(localStorage.getItem('sidewalk-saved') || '[]'))
   const savedProfiles = profiles.filter(p => saved.includes(p.id))
 
@@ -83,14 +84,14 @@ function AccountPage() {
         <h2>{user.email}</h2>
         <p>Your account details and saved profiles stay available on this device.</p>
         <div className="account-actions">
-          <Link className="button" to="/profile">Create or edit profile</Link>
+          <Link className="button" to="/profile">{ownProfile ? 'Edit profile' : 'Create profile'}</Link>
           <button className="button light" onClick={() => client?.auth.signOut()}>Log out</button>
         </div>
       </div>
       <div className="account-card profile-preview-card">
         <div className="account-label">Your profile</div>
-        <h2>No profile yet</h2>
-        <p>Complete your profile so classmates can find you through shared interests and availability.</p>
+        <h2>{ownProfile ? fullName(ownProfile) : 'No profile yet'}</h2>
+        <p>{ownProfile ? 'Update your profile details whenever you want.' : 'Complete your profile so classmates can find you through shared interests and availability.'}</p>
         <Link className="button light" to="/discover">Browse students</Link>
       </div>
     </div> : <div className="account-card">
@@ -117,6 +118,51 @@ function AccountPage() {
     {accountTab === 'profile' ? profilePanel : savedPanel}
   </main>
 }
-function ProfilePage() { const { user, session } = useAuth(); const navigate = useNavigate(); const [form, setForm] = useState({ firstName: '', lastName: '', bio: '', major: '', graduationYear: '', availability: '', interests: [] }); const [message, setMessage] = useState(''); if (!user) return <main className="account-page"><h1>Log in to create your profile.</h1><Link className="button" to="/account">Go to account</Link></main>; const toggleInterest = interest => setForm(current => ({ ...current, interests: current.interests.includes(interest) ? current.interests.filter(item => item !== interest) : [...current.interests, interest] })); const submit = async e => { e.preventDefault(); const response = await apiFetch('/users', { method: 'POST', body: JSON.stringify(form) }, session); const data = await response.json().catch(() => ({})); setMessage(response.ok ? 'Profile saved.' : data.error || 'Could not save profile.'); if (response.ok) navigate('/discover') }; return <main className="edit-page"><h1>Create your profile.</h1><p>Share a few details so other Wildcats know what you are into.</p><form className="edit-form" onSubmit={submit}>{[['firstName','First name'],['lastName','Last name'],['major','Major'],['graduationYear','Graduation year']].map(([key, label]) => <label key={key}>{label}<input required value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} /></label>)}<label>Availability<select required value={form.availability} onChange={e => setForm({ ...form, availability: e.target.value })}><option value="">Choose one</option>{availabilityOptions.map(option => <option key={option}>{option}</option>)}</select></label><label className="full">About you<textarea required value={form.bio} onChange={e => setForm({ ...form, bio: e.target.value })} /></label><fieldset className="interest-picker full"><legend>Interests</legend><p>Choose as many as you want so people can find you through the filters.</p><div className="interest-choice-grid">{interestOptions.map(interest => <button className={`interest-choice ${form.interests.includes(interest) ? 'selected' : ''}`} type="button" key={interest} onClick={() => toggleInterest(interest)}>{interest}</button>)}</div></fieldset><div className="edit-actions"><button className="button" type="submit">Save changes</button><Link className="button light" to="/account">Cancel</Link></div></form>{message && <p className="form-message">{message}</p>}</main> }
+function ProfilePage() {
+  const { user, session } = useAuth()
+  const navigate = useNavigate()
+  const { profiles, loading } = useProfiles()
+  const existingProfile = user ? profiles.find(profile => profile.authUserId === user.id) : null
+  const [form, setForm] = useState({ firstName: '', lastName: '', bio: '', major: '', graduationYear: '', availability: '', interests: [] })
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    if (!existingProfile) return
+    setForm({
+      firstName: existingProfile.firstName || '',
+      lastName: existingProfile.lastName || '',
+      bio: existingProfile.bio || '',
+      major: existingProfile.major || '',
+      graduationYear: existingProfile.graduationYear || '',
+      availability: existingProfile.availability || '',
+      interests: existingProfile.interests || [],
+    })
+  }, [existingProfile])
+
+  if (!user) return <main className="account-page"><h1>Log in to create your profile.</h1><Link className="button" to="/account">Go to account</Link></main>
+
+  const toggleInterest = interest => setForm(current => ({ ...current, interests: current.interests.includes(interest) ? current.interests.filter(item => item !== interest) : [...current.interests, interest] }))
+  const submit = async e => {
+    e.preventDefault()
+    const response = await apiFetch(existingProfile ? `/users/${existingProfile.id}` : '/users', { method: existingProfile ? 'PUT' : 'POST', body: JSON.stringify(form) }, session)
+    const data = await response.json().catch(() => ({}))
+    setMessage(response.ok ? 'Profile saved.' : data.error || 'Could not save profile.')
+    if (response.ok) navigate('/discover')
+  }
+
+  return <main className="edit-page">
+    <h1>{existingProfile ? 'Edit your profile.' : 'Create your profile.'}</h1>
+    <p>{existingProfile ? 'Keep your details current so other Wildcats know what you are into.' : 'Share a few details so other Wildcats know what you are into.'}</p>
+    {loading && <p className="muted">Loading your profile…</p>}
+    <form className="edit-form" onSubmit={submit}>
+      {[['firstName', 'First name'], ['lastName', 'Last name'], ['major', 'Major'], ['graduationYear', 'Graduation year']].map(([key, label]) => <label key={key}>{label}<input required value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} /></label>)}
+      <label>Availability<select required value={form.availability} onChange={e => setForm({ ...form, availability: e.target.value })}><option value="">Choose one</option>{availabilityOptions.map(option => <option key={option}>{option}</option>)}</select></label>
+      <label className="full">About you<textarea required value={form.bio} onChange={e => setForm({ ...form, bio: e.target.value })} /></label>
+      <fieldset className="interest-picker full"><legend>Interests</legend><p>Choose as many as you want so people can find you through the filters.</p><div className="interest-choice-grid">{interestOptions.map(interest => <button className={`interest-choice ${form.interests.includes(interest) ? 'selected' : ''}`} type="button" key={interest} onClick={() => toggleInterest(interest)}>{interest}</button>)}</div></fieldset>
+      <div className="edit-actions"><button className="button" type="submit">Save changes</button><Link className="button light" to="/account">Cancel</Link></div>
+    </form>
+    {message && <p className="form-message">{message}</p>}
+  </main>
+}
 function App() { return <AuthProvider><div className="app"><NavBar /><Routes><Route path="/" element={<HomePage />} /><Route path="/discover" element={<DiscoverPage />} /><Route path="/account" element={<AccountPage />} /><Route path="/profile" element={<ProfilePage />} /></Routes><Footer /></div></AuthProvider> }
 createRoot(document.getElementById('root')).render(<BrowserRouter><App /></BrowserRouter>)
