@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sidewalk — Explore students</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="#top" aria-label="Sidewalk home"><span class="logo-mark" aria-hidden="true"></span>Sidewalk</a>
+      <nav aria-label="Main navigation">
+        <a href="#students">Explore</a>
+        <a href="#account">Account</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">SIDEWALK / EXPLORE</p>
+          <h1 id="page-title">People to meet.</h1>
+        </div>
+        <p>Search by name, major, interest, or the kind of plan you want to make this week.</p>
+      </section>
+
+      <section class="directory" id="students" aria-label="Student directory">
+        <aside class="filters" aria-label="Filter students">
+          <h2>Refine results</h2>
+          <label>What are you looking for
+            <select id="interest-filter">
+              <option value="all">Anything</option>
+              <option value="Coffee">Coffee</option>
+              <option value="Coding">Coding</option>
+              <option value="Sports">Sports</option>
+            </select>
+          </label>
+          <label>Major
+            <select id="major-filter">
+              <option value="all">All majors</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Economics">Economics</option>
+              <option value="Biology">Biology</option>
+              <option value="Psychology">Psychology</option>
+            </select>
+          </label>
+          <label>Class year
+            <select id="year-filter">
+              <option value="all">Any year</option>
+              <option value="2026">Class of 2026</option>
+              <option value="2027">Class of 2027</option>
+              <option value="2028">Class of 2028</option>
+            </select>
+          </label>
+        </aside>
+
+        <div class="results">
+          <label class="search-box">⌕
+            <span class="sr-only">Search students</span>
+            <input id="search" type="search" placeholder="Search names, interests, or majors" />
+          </label>
+          <div class="student-grid" id="student-grid"></div>
+          <p class="empty" id="empty" hidden>No students match those filters.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer id="account">Sidewalk · Made for finding your people at Northwestern</footer>
+    <script src="script.js"></script>
+  </body>
+</html>
