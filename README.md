@@ -1,14 +1,43 @@
 # Sidewalk
 
-Sidewalk is a Northwestern student directory for finding study partners, coffee-chat buddies, teammates, and people to explore campus with.
+Sidewalk is a Northwestern student directory that helps students find people to study with, grab coffee with, join for campus activities, or explore Chicago with. Students can browse profiles publicly, search by name or interest, filter by major and class year, save people they want to remember, and open a profile to read the person’s bio, interests, and availability.
 
-## What is included
+Authenticated users can create and edit their own profile. Their profile is stored in the Sidewalk backend and can be discovered by other users. Saved people are intentionally stored in the current browser, so each user’s saved list remains private to that device.
 
-- React frontend with Home, public Explore, Account, and Profile routes.
-- Reusable `NavBar`, `Footer`, and `StudentCard` components.
-- Search and filters using React state, API loading with `useEffect`, and shared Supabase auth with `useContext`.
-- Supabase-backed profile API and email-link sign-in.
-- Explicit save behavior: people only appear in Saved after the heart is clicked.
+## Features
+
+- Home page with Sidewalk branding, search controls, student previews, and campus places.
+- Explore page with profile cards, search, major, class-year, and interest filters.
+- Clickable student cards with detailed profile pages.
+- Save and unsave profiles with a heart button.
+- Account page with separate Profile and Saved tabs.
+- Supabase email/password authentication.
+- Profile creation and editing with availability and selectable interests.
+- Initial avatars when a profile has no usable photo.
+- Responsive layout for smaller screens.
+
+## Project structure
+
+This repository contains the React frontend. The backend is maintained separately in the `sidewalk-users-api` repository.
+
+```text
+src/main.jsx   React components, routes, auth context, API calls, and state
+src/App.css    Main application styles
+src/fixes.css  Component and responsive style overrides
+assets/        Campus images used by the Home page
+```
+
+The app uses React Router for page navigation, React state for search, filters, saved profiles, and forms, and an `AuthContext`/`AuthProvider` so authentication state is available throughout the application.
+
+## Routes
+
+```text
+/                  Home
+/discover          Public student directory
+/profile/:id       Detailed student profile
+/account           Profile and Saved tabs
+/profile           Create or edit the signed-in user's profile
+```
 
 ## Run locally
 
@@ -18,8 +47,44 @@ cp .env.example .env
 npm run dev
 ```
 
-Set `VITE_API_URL` to `https://sidewalk-backend.onrender.com`. Keep the Supabase publishable key in Render's environment settings and keep the service-role key only in the backend environment.
+Create a `.env` file with:
+
+```env
+VITE_API_URL=http://localhost:3000
+VITE_SUPABASE_URL=your-supabase-project-url
+VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
+```
+
+The Supabase publishable key is safe for the frontend. Never place the Supabase service-role key in this repository or in frontend environment variables.
+
+## Backend connection
+
+The deployed frontend is configured to use:
+
+```text
+https://sidewalk-backend.onrender.com
+```
+
+The backend provides profile listing, creation, editing, and deletion through Express routes. Supabase stores authentication and profile data, while the frontend sends the signed-in user’s access token when a protected request is made.
 
 ## Deployment
 
-The production build is `dist`. `firebase.json` is configured for Firebase Hosting and `render.yaml` is configured for a Render static site. Add the deployed backend URL and Supabase public values as frontend environment variables before building.
+The frontend is currently deployed as a Render static site. `render.yaml` supplies the deployed backend URL and documents the frontend environment variables required by the build. `firebase.json` is included because Firebase Hosting was part of the original course deployment instructions, but the active deployment for this project is Render.
+
+Before deploying, configure these frontend variables in the hosting provider:
+
+```env
+VITE_API_URL=https://sidewalk-backend.onrender.com
+VITE_SUPABASE_URL=your-supabase-project-url
+VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
+```
+
+Build the production site with:
+
+```bash
+npm run build
+```
+
+## Design and accessibility
+
+The interface follows the Sidewalk Figma design with a coral accent, warm background, high-contrast text, reusable navigation/footer/card patterns, semantic headings, form labels, image alt text, keyboard-focus states, and responsive layouts.
