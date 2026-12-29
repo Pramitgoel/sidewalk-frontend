@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { createClient } from '@supabase/supabase-js'
 import './App.css'
 import './fixes.css'
@@ -32,7 +32,7 @@ const availabilityOptions = ['Free after class', 'Weekday evenings', 'Evenings',
 function NavBar() { return <header className="topbar"><Link className="logo" to="/"><span className="logo-mark" />Sidewalk</Link><nav className="nav"><NavLink to="/discover">Explore</NavLink><NavLink to="/account">Account</NavLink></nav></header> }
 function Footer() { return <footer className="footer">Sidewalk · Made for finding your people at Northwestern</footer> }
 function ProfilePhoto({ profile }) { const [failed, setFailed] = useState(false); const name = fullName(profile); if (!profileImage(profile) || failed) return <div className="person-photo person-placeholder" aria-label={`${name}'s profile initial`}>{profileInitial(profile)}</div>; return <img className="person-photo" src={profileImage(profile)} alt={`Portrait of ${name}`} onError={() => setFailed(true)} /> }
-function StudentCard({ profile, saved, onSave }) { const name = fullName(profile); return <article className="person-card"><button className={`save ${saved ? 'saved' : ''}`} onClick={() => onSave(profile)} aria-label={`${saved ? 'Remove' : 'Save'} ${name}`}>{saved ? '♥' : '♡'}</button><ProfilePhoto profile={profile} /><div className="person-body"><h3>{name}</h3><p>{profile.major}<br />Class of {profile.graduationYear}</p><span className="availability"><i />{profile.availability || 'Flexible'}</span><div className="tags">{(profile.interests || []).map(tag => <span className="tag" key={tag}>{tag}</span>)}</div><a className="contact-link" href={`mailto:${profile.email || ''}`}>Contact</a></div></article> }
+function StudentCard({ profile, saved, onSave }) { const name = fullName(profile); const navigate = useNavigate(); return <article className="person-card" onClick={() => navigate(`/profile/${profile.id}`)} role="link" tabIndex="0" onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') navigate(`/profile/${profile.id}`) }}><button className={`save ${saved ? 'saved' : ''}`} onClick={e => { e.stopPropagation(); onSave(profile) }} aria-label={`${saved ? 'Remove' : 'Save'} ${name}`}>{saved ? '♥' : '♡'}</button><ProfilePhoto profile={profile} /><div className="person-body"><h3>{name}</h3><p>{profile.major}<br />Class of {profile.graduationYear}</p><span className="availability"><i />{profile.availability || 'Flexible'}</span><div className="tags">{(profile.interests || []).map(tag => <span className="tag" key={tag}>{tag}</span>)}</div><span className="contact-link">View profile</span></div></article> }
 function CampusPlaces() { return <section className="places"><div className="section-heading"><h2>Explore by campus place</h2></div><div className="place-grid"><div className="place-card"><img src={norrisImage} alt="Norris University Center" /><h3>Norris</h3></div><div className="place-card"><img src="https://images.unsplash.com/photo-1713055591795-562cd7d14e10?auto=format&fit=crop&w=900&q=82" alt="Northwestern campus by the lake" /><h3>The Lakefill</h3></div><div className="place-card"><img src={muddImage} alt="Mudd Library" /><h3>Mudd Library</h3></div><div className="place-card"><img src={lisasCafeImage} alt="Lisa's Cafe" /><h3>Lisa's Cafe</h3></div></div></section> }
 function useProfiles() { const { session } = useAuth(); const [profiles, setProfiles] = useState(fallbackProfiles); const [loading, setLoading] = useState(true); useEffect(() => { let alive = true; apiFetch('/users/profiles', {}, session).then(r => r.ok ? r.json() : []).then(data => { if (alive && Array.isArray(data) && data.length) { const merged = new Map(fallbackProfiles.map(profile => [fullName(profile), profile])); data.forEach(profile => merged.set(fullName(profile), profile)); setProfiles([...merged.values()]) } }).catch(() => {}).finally(() => alive && setLoading(false)); return () => { alive = false } }, [session]); return { profiles, loading } }
 function HomePage() { const { profiles } = useProfiles(); const navigate = useNavigate(); const [kind, setKind] = useState('all'); const [saved, setSaved] = useState(() => JSON.parse(localStorage.getItem('sidewalk-saved') || '[]')); const updateSaved = profile => { const next = saved.includes(profile.id) ? saved.filter(id => id !== profile.id) : [...saved, profile.id]; setSaved(next); localStorage.setItem('sidewalk-saved', JSON.stringify(next)) }; const shown = kind === 'all' ? profiles : profiles.filter(p => (p.interests || []).some(i => i.toLowerCase().includes(kind.toLowerCase()))); return <main className="home"><div className="home-main"><h1 className="home-title">Find Northwestern students to study, play, and explore campus with.</h1><p className="home-subtitle">A student directory for study partners, coffee chats, intramurals, and more.</p><div className="search-control"><label className="search-field"><span>♧</span><div><small>I'm looking for</small><select value={kind} onChange={e => setKind(e.target.value)} aria-label="What are you looking for?"><option value="all">Anything</option><option value="study">Study partner</option><option value="coffee">Coffee chat</option><option value="sports">Intramural teammate</option></select></div></label><div className="search-field"><span>⌖</span><div><small>Around</small><strong>On campus</strong></div></div><div className="search-field"><span>◷</span><div><small>When</small><strong>This week</strong></div></div><button className="search-button" onClick={() => navigate('/discover')}>⌕&nbsp; Search</button></div><div className="section-heading"><div><h2>A few people you could meet</h2><p>Study partners, teammates, coffee-chat buddies, and many more.</p></div><Link className="explore-link" to="/discover">Explore everyone ↗</Link></div><div className="people-grid">{shown.slice(0, 4).map(profile => <StudentCard key={profile.id} profile={profile} saved={saved.includes(profile.id)} onSave={updateSaved} />)}</div></div><CampusPlaces /></main> }
@@ -164,5 +164,32 @@ function ProfilePage() {
     {message && <p className="form-message">{message}</p>}
   </main>
 }
-function App() { return <AuthProvider><div className="app"><NavBar /><Routes><Route path="/" element={<HomePage />} /><Route path="/discover" element={<DiscoverPage />} /><Route path="/account" element={<AccountPage />} /><Route path="/profile" element={<ProfilePage />} /></Routes><Footer /></div></AuthProvider> }
+function ProfileDetailPage() {
+  const { id } = useParams()
+  const { profiles, loading } = useProfiles()
+  const profile = profiles.find(item => String(item.id) === String(id))
+  const name = profile ? fullName(profile) : ''
+  const [saved, setSaved] = useState(() => JSON.parse(localStorage.getItem('sidewalk-saved') || '[]'))
+  if (loading && !profile) return <main className="profile-detail-page"><p className="muted">Loading profile…</p></main>
+  if (!profile) return <main className="profile-detail-page"><h1>Profile not found.</h1><Link className="button" to="/discover">Back to Explore</Link></main>
+  const isSaved = saved.includes(profile.id)
+  const toggleSaved = () => { const next = isSaved ? saved.filter(item => item !== profile.id) : [...saved, profile.id]; setSaved(next); localStorage.setItem('sidewalk-saved', JSON.stringify(next)) }
+  return <main className="profile-detail-page">
+    <Link className="back-link" to="/discover">← Back to Explore</Link>
+    <article className="profile-detail-card">
+      <div className="profile-detail-photo"><ProfilePhoto profile={profile} /></div>
+      <div className="profile-detail-body">
+        <div className="profile-detail-heading"><div><div className="account-label">Northwestern student</div><h1>{name}</h1></div><button className={`save ${isSaved ? 'saved' : ''}`} onClick={toggleSaved} aria-label={`${isSaved ? 'Remove' : 'Save'} ${name}`}>{isSaved ? '♥' : '♡'}</button></div>
+        <p className="profile-detail-meta">{profile.major} · Class of {profile.graduationYear}</p>
+        <span className="availability"><i />{profile.availability || 'Flexible'}</span>
+        <h2>About {profile.firstName || name}</h2>
+        <p className="profile-detail-bio">{profile.bio || 'This student has not added an introduction yet.'}</p>
+        <h2>Interests</h2>
+        <div className="tags">{(profile.interests || []).length ? profile.interests.map(tag => <span className="tag" key={tag}>{tag}</span>) : <span className="muted">No interests added yet.</span>}</div>
+        {profile.email && <a className="button profile-contact" href={`mailto:${profile.email}`}>Contact {profile.firstName || name}</a>}
+      </div>
+    </article>
+  </main>
+}
+function App() { return <AuthProvider><div className="app"><NavBar /><Routes><Route path="/" element={<HomePage />} /><Route path="/discover" element={<DiscoverPage />} /><Route path="/account" element={<AccountPage />} /><Route path="/profile/:id" element={<ProfileDetailPage />} /><Route path="/profile" element={<ProfilePage />} /></Routes><Footer /></div></AuthProvider> }
 createRoot(document.getElementById('root')).render(<BrowserRouter><App /></BrowserRouter>)
