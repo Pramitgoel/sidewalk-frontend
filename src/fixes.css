@@ -35,3 +35,52 @@
   background: transparent;
   font-weight: 700;
 }
+
+.edit-form select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  background: #fff;
+}
+
+.interest-picker {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.interest-picker legend {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.interest-picker p {
+  margin: 6px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.interest-choice-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.interest-choice {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink);
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.interest-choice.selected {
+  border-color: var(--ink);
+  color: #fff;
+  background: var(--ink);
+}
