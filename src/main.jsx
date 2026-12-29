@@ -167,7 +167,7 @@ function ProfilePage() {
 function ProfileDetailPage() {
   const { id } = useParams()
   const { profiles, loading } = useProfiles()
-  const profile = profiles.find(item => String(item.id) === String(id))
+  const profile = profiles.find(item => String(item.id) === String(id)) || fallbackProfiles.find(item => String(item.id) === String(id))
   const name = profile ? fullName(profile) : ''
   const [saved, setSaved] = useState(() => JSON.parse(localStorage.getItem('sidewalk-saved') || '[]'))
   if (loading && !profile) return <main className="profile-detail-page"><p className="muted">Loading profile…</p></main>
