@@ -79,6 +79,10 @@
     const search=document.querySelector('#discover-search'), interest=document.querySelector('#interest-filter'), major=document.querySelector('#major-filter'), year=document.querySelector('#year-filter');
     function filterDiscover(){const query=search.value.toLowerCase();document.querySelectorAll('#discover-people .person-card').forEach(card=>{const content=card.textContent.toLowerCase();const okay=content.includes(query)&&(interest.value==='all'||card.dataset.kind===interest.value)&&(major.value==='all'||card.dataset.major===major.value)&&(year.value==='all'||card.dataset.year===year.value);card.style.display=okay?'':'none';});}
     [search,interest,major,year].forEach(control=>control.addEventListener('input',filterDiscover));
+    const savedList=document.querySelector('.saved-list'); const savedNames=new Set();
+    function renderSaved(){const saved=profiles.filter(profile=>savedNames.has(profile.name)); savedList.innerHTML=saved.length?saved.map(profile=>`<article class="saved-person"><img src="${profile.image}" alt="${profile.name}"><div><h3>${profile.name}</h3><p>${profile.major} · ${profile.tags.join(', ')}</p></div></article>`).join(''):'<p class="saved-empty">Save a person from Explore and they will appear here.</p>';}
+    document.querySelectorAll('.save').forEach(button=>button.addEventListener('click',()=>{const card=button.closest('.person-card');const name=card.dataset.name;if(button.classList.contains('saved'))savedNames.add(name);else savedNames.delete(name);renderSaved();}));
+    renderSaved();
   </script>
 </body>
 </html>
