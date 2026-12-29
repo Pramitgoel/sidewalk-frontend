@@ -69,7 +69,19 @@ The backend provides profile listing, creation, editing, and deletion through Ex
 
 ## Deployment
 
-The frontend is currently deployed as a Render static site. `render.yaml` supplies the deployed backend URL and documents the frontend environment variables required by the build. `firebase.json` is included because Firebase Hosting was part of the original course deployment instructions, but the active deployment for this project is Render.
+The frontend is deployed with Firebase Hosting:
+
+```text
+https://sidewalk-northwestern.web.app
+```
+
+The backend is deployed on Render:
+
+```text
+https://sidewalk-backend.onrender.com
+```
+
+`firebase.json` configures the React production bundle in `dist` and rewrites client-side routes to `index.html`. `render.yaml` remains as a configuration option for the frontend, but Firebase is the active frontend deployment.
 
 Before deploying, configure these frontend variables in the hosting provider:
 
