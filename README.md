@@ -1,18 +1,25 @@
 # Sidewalk
 
-Sidewalk is a Northwestern student directory for finding study partners, coffee-chat buddies, intramural teammates, and campus connections.
+Sidewalk is a Northwestern student directory for finding study partners, coffee-chat buddies, teammates, and people to explore campus with.
 
-This repository contains the final standalone Sidewalk website. It is intentionally simple: the complete interface, styling, and browser interactions live in `index.html`, and the campus images are in `assets/`.
+## What is included
+
+- React frontend with Home, public Explore, Account, and Profile routes.
+- Reusable `NavBar`, `Footer`, and `StudentCard` components.
+- Search and filters using React state, API loading with `useEffect`, and shared Supabase auth with `useContext`.
+- Supabase-backed profile API and email-link sign-in.
+- Explicit save behavior: people only appear in Saved after the heart is clicked.
 
 ## Run locally
 
-Open `index.html` in a browser, or serve the folder with any static web server.
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
 
-## Deploy on Render
+Set `VITE_API_URL` to the backend URL. Keep the Supabase publishable key in the frontend and keep the service-role key only in the backend environment.
 
-Create a Render **Static Site** connected to this repository with:
+## Deployment
 
-- Build command: leave blank
-- Publish directory: `.`
-
-The site has no build step and does not require frontend environment variables.
+The production build is `dist`. `firebase.json` is configured for Firebase Hosting and `render.yaml` is configured for a Render static site. Add the deployed backend URL and Supabase public values as frontend environment variables before building.
