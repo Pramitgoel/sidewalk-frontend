@@ -60,7 +60,13 @@ function AccountPage() {
     }
     const result = mode === 'login'
       ? await client.auth.signInWithPassword({ email, password })
-      : await client.auth.signUp({ email, password })
+      : await client.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: window.location.origin,
+        },
+      })
     setMessage(result.error ? result.error.message : mode === 'login'
       ? 'You are signed in.'
       : 'Account created. You can now log in with your password.')

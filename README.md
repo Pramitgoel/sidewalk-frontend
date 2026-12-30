@@ -100,3 +100,11 @@ npm run build
 ## Design and accessibility
 
 The interface follows the Sidewalk Figma design with a coral accent, warm background, high-contrast text, reusable navigation/footer/card patterns, semantic headings, form labels, image alt text, keyboard-focus states, and responsive layouts.
+
+## Assignment reflection
+
+The main challenge was connecting the React interface to the backend and Supabase while keeping public browsing separate from signed-in actions. I had to coordinate authentication state, access tokens, profile creation and editing, saved profiles, and client-side routing so that each part of the app stayed consistent after navigation or refreshes.
+
+For Assignment 7, authentication is managed through an `AuthContext` and `AuthProvider` in `src/main.jsx`. The provider listens for Supabase session changes and makes the current user, session, login, signup, and logout behavior available to the navigation, account page, profile form, and protected actions without passing those values through every component manually.
+
+Another challenge was deploying the frontend and backend separately. The Firebase build needs the production API URL and Supabase publishable key at build time, while the backend keeps its service-role key private on Render. Testing the deployed app helped identify configuration and redirect issues that did not appear during local development.
