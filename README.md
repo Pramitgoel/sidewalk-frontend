@@ -81,7 +81,7 @@ The backend is deployed on Render:
 https://sidewalk-backend.onrender.com
 ```
 
-`firebase.json` configures the React production bundle in `dist` and rewrites client-side routes to `index.html`. `render.yaml` remains as a configuration option for the frontend, but Firebase is the active frontend deployment.
+`firebase.json` configures the React production bundle in `dist` and rewrites client-side routes to `index.html`.
 
 Before deploying, configure these frontend variables in the hosting provider:
 
