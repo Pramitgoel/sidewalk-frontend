@@ -1,6 +1,6 @@
 # Sidewalk
 
-Sidewalk is a Northwestern student directory that helps students find people to study with, grab coffee with, join for campus activities, or explore Chicago with. Students can browse profiles publicly, search by name or interest, filter by major and class year, save people they want to remember, and open a profile to read the person’s bio, interests, and availability.
+Sidewalk is a Northwestern social connections website that helps students find others with similar interests. Students can browse profiles publicly, search by name or interest, filter by major and class year, save people they want to remember, and open a profile to read the person’s bio, interests, and availability.
 
 Authenticated users can create and edit their own profile. Their profile is stored in the Sidewalk backend and can be discovered by other users. Saved people are intentionally stored in the current browser, so each user’s saved list remains private to that device.
 
@@ -47,7 +47,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Create a `.env` file with:
+Create a `.env` file with
 
 ```env
 VITE_API_URL=http://localhost:3000
@@ -55,11 +55,11 @@ VITE_SUPABASE_URL=your-supabase-project-url
 VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 ```
 
-The Supabase publishable key is safe for the frontend. Never place the Supabase service-role key in this repository or in frontend environment variables.
+The Supabase publishable key is safe for the frontend.
 
 ## Backend connection
 
-The deployed frontend is configured to use:
+The deployed frontend is configured to use
 
 ```text
 https://sidewalk-backend.onrender.com
@@ -99,7 +99,7 @@ npm run build
 
 ## Design and accessibility
 
-The interface follows the Sidewalk Figma design with a coral accent, warm background, high-contrast text, reusable navigation/footer/card patterns, semantic headings, form labels, image alt text, keyboard-focus states, and responsive layouts.
+The interface follows the Sidewalk Figma design with a warm background, high-contrast text, reusable navigation/footer/card patterns, semantic headings, form labels, image alt text, keyboard-focus states, and responsive layouts.
 
 ## Assignment reflection
 
